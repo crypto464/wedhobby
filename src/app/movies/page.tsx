@@ -12,8 +12,10 @@ import {
   updateMovieRecord,
 } from '@/lib/storage';
 import { searchMovies, getPosterUrl } from '@/lib/tmdb';
+import { useAdmin } from '@/context/AdminContext';
 
 export default function MoviesPage() {
+  const { isAdmin } = useAdmin();
   const [records, setRecords] = useState<MovieRecord[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [editingRecord, setEditingRecord] = useState<MovieRecord | null>(null);
@@ -89,14 +91,16 @@ export default function MoviesPage() {
               : '0.0'}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-violet-500 to-purple-600 text-white shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all hover:scale-[1.02]"
-        >
-          <Plus size={16} />
-          기록 추가
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => setShowModal(true)}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-violet-500 to-purple-600 text-white shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all hover:scale-[1.02] cursor-pointer"
+          >
+            <Plus size={16} />
+            기록 추가
+          </button>
+        )}
       </div>
 
       {/* Year Filter */}
@@ -152,6 +156,7 @@ export default function MoviesPage() {
               record={record}
               onDelete={handleDelete}
               onEdit={handleEdit}
+              isAdmin={isAdmin}
             />
           ))}
         </div>
@@ -181,10 +186,12 @@ function MovieCard({
   record,
   onDelete,
   onEdit,
+  isAdmin,
 }: {
   record: MovieRecord;
   onDelete: (id: string) => void;
   onEdit: (record: MovieRecord) => void;
+  isAdmin: boolean;
 }) {
   return (
     <div className="group relative rounded-2xl overflow-hidden bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.12] transition-all duration-300 hover:scale-[1.02]">
@@ -203,29 +210,33 @@ function MovieCard({
         )}
 
         {/* Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3">
-          {record.review && (
-            <p className="text-xs text-gray-300 italic mb-2 line-clamp-2">
-              &ldquo;{record.review}&rdquo;
-            </p>
-          )}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onEdit(record)}
-              className="p-1.5 rounded-lg bg-white/10 text-white hover:bg-white/20 transition-colors"
-            >
-              <Edit3 size={12} />
-            </button>
-            <button
-              type="button"
-              onClick={() => onDelete(record.id)}
-              className="p-1.5 rounded-lg bg-white/10 text-rose-400 hover:bg-rose-500/20 transition-colors"
-            >
-              <Trash2 size={12} />
-            </button>
+        {(record.review || isAdmin) && (
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3">
+            {record.review && (
+              <p className="text-xs text-gray-300 italic mb-2 line-clamp-2">
+                &ldquo;{record.review}&rdquo;
+              </p>
+            )}
+            {isAdmin && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onEdit(record)}
+                  className="p-1.5 rounded-lg bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
+                >
+                  <Edit3 size={12} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(record.id)}
+                  className="p-1.5 rounded-lg bg-white/10 text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
+                >
+                  <Trash2 size={12} />
+                </button>
+              </div>
+            )}
           </div>
-        </div>
+        )}
       </div>
 
       {/* Info */}

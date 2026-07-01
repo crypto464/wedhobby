@@ -11,8 +11,10 @@ import {
   toggleBestGame,
   updateBaseballRecord,
 } from '@/lib/storage';
+import { useAdmin } from '@/context/AdminContext';
 
 export default function BaseballPage() {
+  const { isAdmin } = useAdmin();
   const [records, setRecords] = useState<BaseballRecord[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [editingRecord, setEditingRecord] = useState<BaseballRecord | null>(null);
@@ -99,14 +101,16 @@ export default function BaseballPage() {
             <Filter size={14} />
             베스트 경기
           </button>
-          <button
-            type="button"
-            onClick={() => setShowModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-emerald-500 to-green-600 text-white shadow-lg shadow-green-500/25 hover:shadow-green-500/40 transition-all hover:scale-[1.02]"
-          >
-            <Plus size={16} />
-            기록 추가
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setShowModal(true)}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-emerald-500 to-green-600 text-white shadow-lg shadow-green-500/25 hover:shadow-green-500/40 transition-all hover:scale-[1.02] cursor-pointer"
+            >
+              <Plus size={16} />
+              기록 추가
+            </button>
+          )}
         </div>
       </div>
 
@@ -135,6 +139,7 @@ export default function BaseballPage() {
               onToggleBest={handleToggleBest}
               onDelete={handleDelete}
               onEdit={handleEdit}
+              isAdmin={isAdmin}
             />
           ))}
         </div>
@@ -165,11 +170,13 @@ function BaseballCard({
   onToggleBest,
   onDelete,
   onEdit,
+  isAdmin,
 }: {
   record: BaseballRecord;
   onToggleBest: (id: string, currentStatus: boolean) => void;
   onDelete: (id: string) => void;
   onEdit: (record: BaseballRecord) => void;
+  isAdmin: boolean;
 }) {
   const resultColor =
     record.result === 'win'
@@ -184,18 +191,27 @@ function BaseballCard({
   return (
     <div className="group relative bg-white/[0.03] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.06] hover:border-white/[0.12] transition-all duration-300">
       {/* Best badge */}
-      <button
-        type="button"
-        onClick={() => onToggleBest(record.id, record.isBest)}
-        className={`absolute top-4 right-4 p-1.5 rounded-lg transition-all ${
-          record.isBest
-            ? 'bg-amber-500/20 text-amber-400'
-            : 'bg-white/5 text-gray-600 hover:text-amber-400 hover:bg-amber-500/10 opacity-0 group-hover:opacity-100'
-        }`}
-        title="베스트 경기"
-      >
-        <Trophy size={16} className={record.isBest ? 'fill-amber-400' : ''} />
-      </button>
+      {isAdmin ? (
+        <button
+          type="button"
+          onClick={() => onToggleBest(record.id, record.isBest)}
+          className={`absolute top-4 right-4 p-1.5 rounded-lg transition-all ${
+            record.isBest
+              ? 'bg-amber-500/20 text-amber-400'
+              : 'bg-white/5 text-gray-600 hover:text-amber-400 hover:bg-amber-500/10 opacity-0 group-hover:opacity-100 cursor-pointer'
+          }`}
+          title="베스트 경기"
+        >
+          <Trophy size={16} className={record.isBest ? 'fill-amber-400' : ''} />
+        </button>
+      ) : record.isBest ? (
+        <div
+          className="absolute top-4 right-4 p-1.5 rounded-lg bg-amber-500/10 text-amber-400"
+          title="베스트 경기"
+        >
+          <Trophy size={16} className="fill-amber-400" />
+        </div>
+      ) : null}
 
       {/* Date */}
       <div className="flex items-center gap-2 text-gray-500 text-xs mb-3">
@@ -266,24 +282,26 @@ function BaseballCard({
       )}
 
       {/* Actions */}
-      <div className="flex items-center gap-2 pt-2 border-t border-white/[0.06] opacity-0 group-hover:opacity-100 transition-opacity">
-        <button
-          type="button"
-          onClick={() => onEdit(record)}
-          className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-white transition-colors"
-        >
-          <Edit3 size={12} />
-          수정
-        </button>
-        <button
-          type="button"
-          onClick={() => onDelete(record.id)}
-          className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-rose-400 transition-colors"
-        >
-          <Trash2 size={12} />
-          삭제
-        </button>
-      </div>
+      {isAdmin && (
+        <div className="flex items-center gap-2 pt-2 border-t border-white/[0.06] opacity-0 group-hover:opacity-100 transition-opacity">
+          <button
+            type="button"
+            onClick={() => onEdit(record)}
+            className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-white transition-colors cursor-pointer"
+          >
+            <Edit3 size={12} />
+            수정
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(record.id)}
+            className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-rose-400 transition-colors cursor-pointer"
+          >
+            <Trash2 size={12} />
+            삭제
+          </button>
+        </div>
+      )}
     </div>
   );
 }

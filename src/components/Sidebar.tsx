@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Clapperboard, Tv, Trophy, X, Menu } from 'lucide-react';
+import { Home, Clapperboard, Tv, Trophy, X, Menu, Lock, Unlock, LogOut } from 'lucide-react';
 import { useState } from 'react';
+import { useAdmin } from '@/context/AdminContext';
+import Modal from '@/components/Modal';
 
 const navItems = [
   { href: '/', label: '홈', icon: Home, color: 'from-amber-400 to-orange-500' },
@@ -15,6 +17,36 @@ const navItems = [
 export default function Sidebar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const { isAdmin, login, logout } = useAdmin();
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [password, setPassword] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setIsSubmitting(true);
+    try {
+      const success = await login(password);
+      if (success) {
+        setPassword('');
+        setShowLoginModal(false);
+      } else {
+        setErrorMsg('비밀번호가 틀렸습니다.');
+      }
+    } catch (err) {
+      setErrorMsg('오류가 발생했습니다.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setShowLoginModal(false);
+    setPassword('');
+    setErrorMsg('');
+  };
 
   return (
     <>
@@ -96,13 +128,74 @@ export default function Sidebar() {
         </nav>
 
         {/* Footer */}
-        <div className="px-6 py-5 border-t border-white/[0.06]">
-          <div className="flex items-center gap-2 text-gray-600">
+        <div className="px-6 py-5 border-t border-white/[0.06] space-y-4">
+          <div className="flex items-center gap-2 text-gray-500">
             <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[11px]">SSG 랜더스 팬</span>
+            <span className="text-[11px] text-gray-400">SSG 랜더스 팬</span>
+          </div>
+          
+          <div className="pt-3 border-t border-white/[0.04]">
+            {isAdmin ? (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-emerald-400 text-xs font-medium">
+                  <Unlock size={12} />
+                  <span>관리자 모드 활성</span>
+                </div>
+                <button
+                  onClick={logout}
+                  className="flex items-center gap-2 text-xs text-gray-500 hover:text-white transition-colors w-full text-left cursor-pointer"
+                >
+                  <LogOut size={12} />
+                  <span>로그아웃</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setShowLoginModal(true)}
+                className="flex items-center gap-2 text-xs text-gray-500 hover:text-white transition-colors w-full text-left cursor-pointer"
+              >
+                <Lock size={12} />
+                <span>관리자 로그인</span>
+              </button>
+            )}
           </div>
         </div>
       </aside>
+
+      {/* Admin Login Modal */}
+      <Modal
+        isOpen={showLoginModal}
+        onClose={handleCloseModal}
+        title="관리자 로그인"
+        accentColor="from-amber-400 to-orange-500"
+      >
+        <form onSubmit={handleLoginSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs text-gray-400 font-medium mb-1.5">
+              비밀번호
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="관리자 비밀번호 입력"
+              className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amber-500/50 transition-all"
+              required
+              autoFocus
+            />
+            {errorMsg && (
+              <p className="text-xs text-rose-400 mt-1.5">{errorMsg}</p>
+            )}
+          </div>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-lg shadow-orange-500/20 hover:shadow-orange-500/35 transition-all hover:scale-[1.01] cursor-pointer"
+          >
+            {isSubmitting ? '확인 중...' : '로그인'}
+          </button>
+        </form>
+      </Modal>
     </>
   );
 }

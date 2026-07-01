@@ -11,6 +11,7 @@ import {
   updateDramaRecord,
 } from '@/lib/storage';
 import { searchDramas, getPosterUrl, getTVDetails } from '@/lib/tmdb';
+import { useAdmin } from '@/context/AdminContext';
 
 const STATUS_CONFIG = {
   watching: { label: '시청중', icon: Eye, color: 'text-emerald-400', bg: 'bg-emerald-500/15 border-emerald-500/30' },
@@ -19,6 +20,7 @@ const STATUS_CONFIG = {
 } as const;
 
 export default function DramasPage() {
+  const { isAdmin } = useAdmin();
   const [records, setRecords] = useState<DramaRecord[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [editingRecord, setEditingRecord] = useState<DramaRecord | null>(null);
@@ -95,14 +97,16 @@ export default function DramasPage() {
             총 {records.length}편 · 시청중 {records.filter((r) => r.status === 'watching').length}편
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all hover:scale-[1.02]"
-        >
-          <Plus size={16} />
-          기록 추가
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => setShowModal(true)}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all hover:scale-[1.02] cursor-pointer"
+          >
+            <Plus size={16} />
+            기록 추가
+          </button>
+        )}
       </div>
 
       {/* Status Filter */}
@@ -157,6 +161,7 @@ export default function DramasPage() {
               onDelete={handleDelete}
               onEdit={handleEdit}
               onUpdateProgress={handleUpdateProgress}
+              isAdmin={isAdmin}
             />
           ))}
         </div>
@@ -187,11 +192,13 @@ function DramaCard({
   onDelete,
   onEdit,
   onUpdateProgress,
+  isAdmin,
 }: {
   record: DramaRecord;
   onDelete: (id: string) => void;
   onEdit: (record: DramaRecord) => void;
-  onUpdateProgress: (id: string, episodes: number) => void;
+  onUpdateProgress: (id: string, watchedEpisodes: number) => Promise<void>;
+  isAdmin: boolean;
 }) {
   const statusConfig = STATUS_CONFIG[record.status];
   const StatusIcon = statusConfig.icon;
@@ -228,22 +235,24 @@ function DramaCard({
               </span>
 
               {/* Actions */}
-              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button
-                  type="button"
-                  onClick={() => onEdit(record)}
-                  className="p-1 rounded-md text-gray-500 hover:text-white hover:bg-white/10 transition-colors"
-                >
-                  <Edit3 size={12} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onDelete(record.id)}
-                  className="p-1 rounded-md text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
-                >
-                  <Trash2 size={12} />
-                </button>
-              </div>
+              {isAdmin && (
+                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button
+                    type="button"
+                    onClick={() => onEdit(record)}
+                    className="p-1 rounded-md text-gray-500 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                  >
+                    <Edit3 size={12} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDelete(record.id)}
+                    className="p-1 rounded-md text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Title */}
@@ -277,19 +286,21 @@ function DramaCard({
             </div>
 
             {/* Slider */}
-            <input
-              type="range"
-              min={0}
-              max={record.totalEpisodes}
-              value={record.watchedEpisodes}
-              onChange={(e) =>
-                onUpdateProgress(record.id, parseInt(e.target.value))
-              }
-              className="w-full h-1 appearance-none bg-transparent cursor-pointer slider-thumb"
-              style={{
-                background: 'transparent',
-              }}
-            />
+            {isAdmin && (
+              <input
+                type="range"
+                min={0}
+                max={record.totalEpisodes}
+                value={record.watchedEpisodes}
+                onChange={(e) =>
+                  onUpdateProgress(record.id, parseInt(e.target.value))
+                }
+                className="w-full h-1 appearance-none bg-transparent cursor-pointer slider-thumb"
+                style={{
+                  background: 'transparent',
+                }}
+              />
+            )}
           </div>
         </div>
       </div>

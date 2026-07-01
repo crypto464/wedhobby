@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
+import { AdminProvider } from "@/context/AdminContext";
 
 const outfit = Outfit({
   variable: "--font-outfit",
@@ -21,12 +22,14 @@ export default function RootLayout({
   return (
     <html lang="ko" className={`${outfit.variable} h-full antialiased`}>
       <body className="min-h-full bg-gray-950 text-white font-sans">
-        <Sidebar />
-        <main className="md:ml-[240px] min-h-screen">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 pt-16 md:pt-8">
-            {children}
-          </div>
-        </main>
+        <AdminProvider>
+          <Sidebar />
+          <main className="md:ml-[240px] min-h-screen">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 pt-16 md:pt-8">
+              {children}
+            </div>
+          </main>
+        </AdminProvider>
       </body>
     </html>
   );
