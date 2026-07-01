@@ -194,9 +194,9 @@ function MovieCard({
   isAdmin: boolean;
 }) {
   return (
-    <div className="group relative rounded-2xl overflow-hidden bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.12] transition-all duration-300 hover:scale-[1.02]">
+    <div className="group relative rounded-2xl overflow-hidden bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.14] hover:bg-white/[0.06] transition-all duration-300 hover:scale-[1.02] shadow-lg shadow-black/15">
       {/* Poster */}
-      <div className="aspect-[2/3] relative overflow-hidden bg-gray-800">
+      <div className="aspect-[2/3] relative overflow-hidden bg-gray-900">
         {record.posterUrl ? (
           <img
             src={record.posterUrl}
@@ -205,15 +205,15 @@ function MovieCard({
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <Clapperboard size={40} className="text-gray-700" />
+            <Clapperboard size={36} className="text-gray-700" />
           </div>
         )}
 
         {/* Overlay */}
         {(record.review || isAdmin) && (
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3">
             {record.review && (
-              <p className="text-xs text-gray-300 italic mb-2 line-clamp-2">
+              <p className="text-[11px] text-gray-300 italic mb-2.5 line-clamp-2 leading-relaxed">
                 &ldquo;{record.review}&rdquo;
               </p>
             )}
@@ -224,14 +224,14 @@ function MovieCard({
                   onClick={() => onEdit(record)}
                   className="p-1.5 rounded-lg bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
                 >
-                  <Edit3 size={12} />
+                  <Edit3 size={11} />
                 </button>
                 <button
                   type="button"
                   onClick={() => onDelete(record.id)}
                   className="p-1.5 rounded-lg bg-white/10 text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
                 >
-                  <Trash2 size={12} />
+                  <Trash2 size={11} />
                 </button>
               </div>
             )}
@@ -241,12 +241,14 @@ function MovieCard({
 
       {/* Info */}
       <div className="p-3">
-        <h3 className="text-sm font-semibold text-white truncate">{record.title}</h3>
-        <p className="text-[11px] text-gray-500 mt-0.5">
-          {new Date(record.watchDate).toLocaleDateString('ko-KR')}
-        </p>
-        <div className="mt-1.5">
-          <StarRating rating={record.rating} size={14} readonly />
+        <h3 className="text-xs font-bold text-white truncate">{record.title}</h3>
+        <div className="mt-1">
+          <span className="inline-block px-1.5 py-0.5 bg-white/5 border border-white/[0.06] rounded text-[9px] text-gray-400 font-semibold uppercase tracking-wider">
+            {new Date(record.watchDate).toLocaleDateString('ko-KR')}
+          </span>
+        </div>
+        <div className="mt-2">
+          <StarRating rating={record.rating} size={12} readonly />
         </div>
       </div>
     </div>

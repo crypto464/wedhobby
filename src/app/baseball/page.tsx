@@ -178,108 +178,121 @@ function BaseballCard({
   onEdit: (record: BaseballRecord) => void;
   isAdmin: boolean;
 }) {
-  const resultColor =
+  const resultBorder =
     record.result === 'win'
-      ? 'text-emerald-400'
+      ? 'border-l-emerald-500'
       : record.result === 'lose'
-      ? 'text-rose-400'
-      : 'text-gray-400';
+      ? 'border-l-rose-500'
+      : 'border-l-gray-500';
+
+  const resultBadge =
+    record.result === 'win'
+      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+      : record.result === 'lose'
+      ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+      : 'bg-gray-500/10 text-gray-400 border border-gray-500/20';
 
   const resultText =
     record.result === 'win' ? '승리' : record.result === 'lose' ? '패배' : '무승부';
 
   return (
-    <div className="group relative bg-white/[0.03] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.06] hover:border-white/[0.12] transition-all duration-300">
-      {/* Best badge */}
-      {isAdmin ? (
-        <button
-          type="button"
-          onClick={() => onToggleBest(record.id, record.isBest)}
-          className={`absolute top-4 right-4 p-1.5 rounded-lg transition-all ${
-            record.isBest
-              ? 'bg-amber-500/20 text-amber-400'
-              : 'bg-white/5 text-gray-600 hover:text-amber-400 hover:bg-amber-500/10 opacity-0 group-hover:opacity-100 cursor-pointer'
-          }`}
-          title="베스트 경기"
-        >
-          <Trophy size={16} className={record.isBest ? 'fill-amber-400' : ''} />
-        </button>
-      ) : record.isBest ? (
-        <div
-          className="absolute top-4 right-4 p-1.5 rounded-lg bg-amber-500/10 text-amber-400"
-          title="베스트 경기"
-        >
-          <Trophy size={16} className="fill-amber-400" />
-        </div>
-      ) : null}
+    <div className={`group relative bg-white/[0.04] border border-white/[0.08] border-l-4 ${resultBorder} rounded-2xl p-5 shadow-lg shadow-black/15 hover:bg-white/[0.06] hover:border-white/[0.14] transition-all duration-300 flex flex-col justify-between`}>
+      <div>
+        {/* Best badge */}
+        {isAdmin ? (
+          <button
+            type="button"
+            onClick={() => onToggleBest(record.id, record.isBest)}
+            className={`absolute top-4 right-4 p-1.5 rounded-lg transition-all ${
+              record.isBest
+                ? 'bg-amber-500/20 text-amber-400'
+                : 'bg-white/5 text-gray-600 hover:text-amber-400 hover:bg-amber-500/10 opacity-0 group-hover:opacity-100 cursor-pointer'
+            }`}
+            title="베스트 경기"
+          >
+            <Trophy size={16} className={record.isBest ? 'fill-amber-400' : ''} />
+          </button>
+        ) : record.isBest ? (
+          <div
+            className="absolute top-4 right-4 p-1.5 rounded-lg bg-amber-500/10 text-amber-400"
+            title="베스트 경기"
+          >
+            <Trophy size={16} className="fill-amber-400" />
+          </div>
+        ) : null}
 
-      {/* Date */}
-      <div className="flex items-center gap-2 text-gray-500 text-xs mb-3">
-        <Calendar size={12} />
-        {new Date(record.date).toLocaleDateString('ko-KR', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        })}
+        {/* Date */}
+        <div className="flex items-center gap-1.5 text-gray-400 text-[11px] font-semibold bg-white/5 border border-white/[0.06] px-2.5 py-1 rounded-lg w-fit mb-4">
+          <Calendar size={12} className="text-amber-500/80" />
+          {new Date(record.date).toLocaleDateString('ko-KR', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })}
+        </div>
+
+        {/* Scoreboard Layout */}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 mb-4">
+          {/* Home Team */}
+          <div className="text-right">
+            <p className={`text-sm font-bold truncate ${record.homeTeam === 'SSG 랜더스' ? 'text-red-400' : 'text-gray-200'}`}>
+              {record.homeTeam}
+            </p>
+          </div>
+          
+          {/* Score Display */}
+          <div className="flex items-center gap-1.5 px-3 py-1 bg-black/30 border border-white/[0.05] rounded-xl shadow-inner">
+            <span className="text-base font-extrabold text-white min-w-[20px] text-center">{record.homeScore}</span>
+            <span className="text-gray-600 text-[10px] font-medium uppercase tracking-wider">vs</span>
+            <span className="text-base font-extrabold text-white min-w-[20px] text-center">{record.awayScore}</span>
+          </div>
+          
+          {/* Away Team */}
+          <div className="text-left">
+            <p className={`text-sm font-bold truncate ${record.awayTeam === 'SSG 랜더스' ? 'text-red-400' : 'text-gray-200'}`}>
+              {record.awayTeam}
+            </p>
+          </div>
+        </div>
+
+        {/* Result Badge */}
+        <div className="flex justify-center mb-4">
+          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${resultBadge}`}>
+            {resultText}
+          </span>
+        </div>
+
+        {/* MVP */}
+        {record.mvp && (
+          <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-3 bg-amber-500/5 border border-amber-500/10 px-2.5 py-1 rounded-lg w-fit">
+            <span className="text-amber-400 font-bold uppercase tracking-wider text-[9px]">MVP</span>
+            <span className="text-gray-300 font-medium">{record.mvp}</span>
+          </div>
+        )}
+
+        {/* Review */}
+        {record.review && (
+          <div className="relative bg-white/[0.02] border-l-2 border-amber-500/30 rounded-r-xl px-4 py-3 mb-4 shadow-inner">
+            <p className="text-sm text-gray-300 leading-relaxed italic">
+              &ldquo;{record.review}&rdquo;
+            </p>
+          </div>
+        )}
+
+        {/* Photos */}
+        {record.photos && record.photos.length > 0 && (
+          <div className="flex gap-2 mb-3 overflow-x-auto">
+            {record.photos.map((photo, idx) => (
+              <img
+                key={idx}
+                src={photo}
+                alt={`경기 사진 ${idx + 1}`}
+                className="w-16 h-16 rounded-lg object-cover flex-shrink-0 border border-white/10"
+              />
+            ))}
+          </div>
+        )}
       </div>
-
-      {/* Teams & Score */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex-1 text-center">
-          <p className={`text-sm font-semibold ${record.homeTeam === 'SSG 랜더스' ? 'text-red-400' : 'text-white'}`}>
-            {record.homeTeam}
-          </p>
-        </div>
-        <div className="px-4">
-          <p className="text-xl font-bold text-white">
-            {record.homeScore}{' '}
-            <span className="text-gray-600 text-sm">vs</span>{' '}
-            {record.awayScore}
-          </p>
-        </div>
-        <div className="flex-1 text-center">
-          <p className={`text-sm font-semibold ${record.awayTeam === 'SSG 랜더스' ? 'text-red-400' : 'text-white'}`}>
-            {record.awayTeam}
-          </p>
-        </div>
-      </div>
-
-      {/* Result */}
-      <div className="text-center mb-3">
-        <span
-          className={`inline-block px-3 py-0.5 rounded-full text-xs font-medium ${resultColor} bg-white/5`}
-        >
-          {resultText}
-        </span>
-      </div>
-
-      {/* MVP */}
-      {record.mvp && (
-        <p className="text-xs text-gray-400 mb-2">
-          <span className="text-amber-400">MVP</span> {record.mvp}
-        </p>
-      )}
-
-      {/* Review */}
-      {record.review && (
-        <p className="text-sm text-gray-300 bg-white/[0.03] rounded-lg px-3 py-2 mb-3 italic">
-          &ldquo;{record.review}&rdquo;
-        </p>
-      )}
-
-      {/* Photos */}
-      {record.photos && record.photos.length > 0 && (
-        <div className="flex gap-2 mb-3 overflow-x-auto">
-          {record.photos.map((photo, idx) => (
-            <img
-              key={idx}
-              src={photo}
-              alt={`경기 사진 ${idx + 1}`}
-              className="w-16 h-16 rounded-lg object-cover flex-shrink-0 border border-white/10"
-            />
-          ))}
-        </div>
-      )}
 
       {/* Actions */}
       {isAdmin && (

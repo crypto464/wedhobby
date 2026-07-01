@@ -206,8 +206,15 @@ function DramaCard({
     ? (record.watchedEpisodes / record.totalEpisodes) * 100
     : 0;
 
+  const statusBorder =
+    record.status === 'watching'
+      ? 'border-l-emerald-500'
+      : record.status === 'completed'
+      ? 'border-l-sky-500'
+      : 'border-l-rose-500';
+
   return (
-    <div className="group relative bg-white/[0.03] border border-white/[0.06] rounded-2xl overflow-hidden hover:bg-white/[0.06] hover:border-white/[0.12] transition-all duration-300">
+    <div className={`group relative bg-white/[0.04] border border-white/[0.08] border-l-4 ${statusBorder} rounded-2xl overflow-hidden shadow-lg shadow-black/15 hover:bg-white/[0.06] hover:border-white/[0.14] transition-all duration-300`}>
       <div className="flex">
         {/* Poster */}
         <div className="w-[120px] flex-shrink-0 relative">
@@ -229,7 +236,7 @@ function DramaCard({
           <div>
             {/* Status Badge */}
             <div className="flex items-center justify-between mb-2">
-              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${statusConfig.bg} ${statusConfig.color}`}>
+              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[10px] font-semibold border ${statusConfig.bg} ${statusConfig.color}`}>
                 <StatusIcon size={10} />
                 {statusConfig.label}
               </span>
@@ -256,13 +263,13 @@ function DramaCard({
             </div>
 
             {/* Title */}
-            <h3 className="text-base font-semibold text-white truncate mb-1">
+            <h3 className="text-sm font-bold text-white truncate mb-1.5">
               {record.title}
             </h3>
 
             {/* Review */}
             {record.review && (
-              <p className="text-xs text-gray-400 italic line-clamp-2 mb-3">
+              <p className="text-[11px] text-gray-400 italic line-clamp-2 mb-3 leading-relaxed">
                 &ldquo;{record.review}&rdquo;
               </p>
             )}
@@ -270,9 +277,9 @@ function DramaCard({
 
           {/* Episode Progress */}
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs text-gray-500">진행도</span>
-              <span className="text-xs font-medium text-white">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[10px] text-gray-500 font-medium">진행도</span>
+              <span className="text-[11px] font-bold text-white">
                 {record.watchedEpisodes}/{record.totalEpisodes}화
               </span>
             </div>
