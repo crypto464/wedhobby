@@ -9,7 +9,8 @@ export async function getBaseballRecords(): Promise<BaseballRecord[]> {
   const { data, error } = await supabase
     .from('baseball_records')
     .select('*')
-    .order('date', { ascending: false });
+    .order('date', { ascending: false })
+    .order('created_at', { ascending: false });
 
   if (error) {
     console.error('야구 기록 가져오기 실패:', error.message);
@@ -105,7 +106,8 @@ export async function getMovieRecords(): Promise<MovieRecord[]> {
   const { data, error } = await supabase
     .from('movie_records')
     .select('*')
-    .order('rating', { ascending: false });
+    .order('watch_date', { ascending: false })
+    .order('created_at', { ascending: false });
 
   if (error) {
     console.error('영화 기록 가져오기 실패:', error.message);
