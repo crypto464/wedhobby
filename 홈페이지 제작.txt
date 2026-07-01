@@ -1,0 +1,27 @@
+////홈페이지 제작//////
+
+프로젝트 생성 : Next.js
+언어 : TypeScript
+CSS : TailwindCSS
+
+
+
+///supabase////깃허브연동
+PW 
+xWpX71YnYptbYUQx
+
+프로젝트
+URL
+https://ihllltpqzxxwgfbcimeh.supabase.co
+
+API Keys
+anon
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlobGxsdHBxenh4d2dmYmNpbWVoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI3NTc2NjIsImV4cCI6MjA5ODMzMzY2Mn0.G6edH_3YzWBtPofwSTB7LO78eHxbrsxQbYVxHDcq2ZU
+secret
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlobGxsdHBxenh4d2dmYmNpbWVoIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4Mjc1NzY2MiwiZXhwIjoyMDk4MzMzNjYyfQ.Y32KA7LWs3rYSuXGmMOv_99lLs7ZZDLp82y4YuuaFzU
+
+tmdb 가입
+dogong25
+
+api
+7e9d181406ce24266d08da0005b806b2
